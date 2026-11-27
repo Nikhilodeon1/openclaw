@@ -6,7 +6,9 @@ const mocks = {
   list: vi.fn(async () => []),
   migrations: vi.fn(async () => []),
   sessionWarnings: vi.fn(() => [] as string[]),
-  callGateway: vi.fn(async () => ({})),
+  callGateway: vi.fn(
+    async (_opts: { method?: string; params?: { probe?: boolean; timeoutMs?: number } }) => ({}),
+  ),
   writeJson: vi.fn(),
   log: vi.fn(),
 };
@@ -195,7 +197,7 @@ it("passes integer timeoutMs to channels.status when --timeout >= 30s with fract
   await updateStatusCommand({ json: true, timeout: "40" });
 
   const channelsCall = mocks.callGateway.mock.calls
-    .map((call) => call[0] as { method?: string; params?: { probe?: boolean; timeoutMs?: number } })
+    .map(([arg]) => arg)
     .find((arg) => arg?.method === "channels.status");
   expect(channelsCall).toBeDefined();
   expect(Number.isInteger(channelsCall?.params?.timeoutMs)).toBe(true);
